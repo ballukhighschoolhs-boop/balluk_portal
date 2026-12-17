@@ -392,7 +392,16 @@ async function pushCloudState(){
     await fetch(`${FIREBASE_DB_URL}/balluk_portal_2026.json`, {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ db: DB, meta: META, session: META.session, updatedAt: Date.now() })
+      body: JSON.stringify(JSON.parse(JSON.stringify({ db: DB, meta: META, session: META && META.session ? META.session : '', updatedAt: Date.now() }, (k, v) => v === undefined ? null : v), (k, v) => {
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        const clean = {};
+        for (const key of Object.keys(v)) {
+          clean[key.replace(/[.$#\[\]\/]/g, '_')] = v[key];
+        }
+        return clean;
+      }
+      return v;
+    }))
     });
     setSyncLabel('Online Live Synced');
   }catch(e){
