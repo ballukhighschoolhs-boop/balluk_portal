@@ -392,16 +392,22 @@ async function pushCloudState(){
     await fetch(`${FIREBASE_DB_URL}/balluk_portal_2026.json`, {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(JSON.parse(JSON.stringify({ db: DB, meta: META, session: META && META.session ? META.session : '', updatedAt: Date.now() }, (k, v) => v === undefined ? null : v), (k, v) => {
-      if (v && typeof v === 'object' && !Array.isArray(v)) {
-        const clean = {};
-        for (const key of Object.keys(v)) {
-          clean[key.replace(/[.$#\[\]\/]/g, '_')] = v[key];
-        }
-        return clean;
+     body: JSON.stringify((function cleanForFirebase(val){
+      if (typeof val === 'string' && (val.startsWith('{') || val.startsWith('['))) {
+        try { return JSON.stringify(cleanForFirebase(JSON.parse(val))); } catch(e) { return val; }
       }
-      return v;
-    }))
+      if (Array.isArray(val)) return val.map(cleanForFirebase);
+      if (val && typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) {
+          if (v === undefined) continue;
+          const safeKey = String(k).replace(/[.$#\[\]\/]/g, '_');
+          out[safeKey] = cleanForFirebase(v);
+        }
+        return out;
+      }
+      return val === undefined ? null : val;
+    })({ db: DB, meta: META, session: META && META.session ? META.session : '', updatedAt: Date.now() }))
     });
     setSyncLabel('Online Live Synced');
   }catch(e){
