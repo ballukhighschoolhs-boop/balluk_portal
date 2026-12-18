@@ -1450,4 +1450,55 @@ function exportCSV(){
 
 updateAuthUI(); renderTabs(); render(); pullCloudState();
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    get,
+    update
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBAiUho7Uv2-qU3-NRgwRw3DqHi8yI19es",
+    authDomain: "balluk-school-portal-7036c.firebaseapp.com",
+    databaseURL: "https://balluk-school-portal-7036c-default-rtdb.firebaseio.com",
+    projectId: "balluk-school-portal-7036c",
+    storageBucket: "balluk-school-portal-7036c.firebasestorage.app",
+    messagingSenderId: "1086891618003",
+    appId: "1:1086891618003:web:091b012def4cdc320f2e26",
+    measurementId: "G-LL59BDBSW5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  window.portalFirebase = {
+    auth,
+    db,
+    login: (email, password) => signInWithEmailAndPassword(auth, email, password),
+    logout: () => signOut(auth),
+    writeData: async (path, payload) => {
+      if (!auth.currentUser) throw new Error("AUTH_REQUIRED: আগে লগইন করুন।");
+      await set(ref(db, path), payload);
+    },
+    updateData: async (path, payload) => {
+      if (!auth.currentUser) throw new Error("AUTH_REQUIRED: আগে লগইন করুন।");
+      await update(ref(db, path), payload);
+    },
+    readData: async (path) => {
+      const snap = await get(ref(db, path));
+      return snap.exists() ? snap.val() : null;
+    },
+    onAuthChange: (cb) => onAuthStateChanged(auth, cb)
+  };
+</script>
 </body></html>
