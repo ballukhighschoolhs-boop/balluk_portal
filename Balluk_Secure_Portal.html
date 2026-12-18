@@ -389,7 +389,13 @@ async function pushCloudState(){
   if(!FIREBASE_DB_URL) return;
   try{
     setSyncLabel('Syncing...');
-    await fetch(`${FIREBASE_DB_URL}/balluk_portal_2026.json`, {
+    const user = window.portalFirebase?.auth?.currentUser;
+    if (!user) {
+      setSyncLabel('Login Required');
+      return;
+    }
+    const idToken = await user.getIdToken();
+    await fetch(`${FIREBASE_DB_URL}/balluk_portal_2026.json?auth=${encodeURIComponent(idToken)}`, {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
      body: JSON.stringify((function cleanForFirebase(val){
