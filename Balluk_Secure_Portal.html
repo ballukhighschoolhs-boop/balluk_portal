@@ -1184,7 +1184,6 @@ function buildSingleCardHTML(s, subjMax, addBreak){
             <tbody>${rightMainRows}</tbody>
           </table>
 
-
           <div style="margin-top:6px">
             <table class="rc-tbl">
               <thead>
@@ -1507,45 +1506,5 @@ updateAuthUI(); renderTabs(); render(); pullCloudState();
     },
     onAuthChange: (cb) => onAuthStateChanged(auth, cb)
   };
-</script><script>
-// === Disable Undo snapshot storage to stop QuotaExceededError ===
-(function () {
-  const UNDO_KEY = 'BHS_PORTAL_UNDO_V9';
-
-  try {
-    localStorage.removeItem(UNDO_KEY);
-  } catch (_) {}
-
-  window.pushUndoSnapshot = function () {
-    return undefined;
-  };
-  if (typeof window.undoLastAction === 'function') {
-    const origUndo = window.undoLastAction;
-    window.undoLastAction = function (...args) {
-      try {
-        return origUndo.apply(this, args);
-      } catch (_) {
-        return undefined;
-      }
-    };
-  }
-
-  const origSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function (key, value) {
-    if (String(key).includes('UNDO')) {
-      return undefined;
-    }
-    try {
-      return origSetItem(key, value);
-    } catch (err) {
-      try {
-        localStorage.removeItem(UNDO_KEY);
-        return origSetItem(key, value);
-      } catch (_) {
-        return undefined;
-      }
-    }
-  };
-})();
 </script>
 </body></html>
