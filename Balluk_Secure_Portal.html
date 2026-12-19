@@ -346,7 +346,7 @@ function pushUndoSnapshot(label){
     snapshot: JSON.stringify(DB)
   });
   if(UNDO_STACK.length > 25) UNDO_STACK.shift();
-  sessionStorage.setItem(UNDO_KEY, JSON.stringify(UNDO_STACK));
+// sessionStorage.setItem(UNDO_KEY, JSON.stringify(UNDO_STACK));
   updateUndoButtons();
 }
 
@@ -366,7 +366,7 @@ function updateUndoButtons(){
 function undoLastChange(){
   if(!UNDO_STACK.length) return;
   const item = UNDO_STACK.pop();
-  sessionStorage.setItem(UNDO_KEY, JSON.stringify(UNDO_STACK));
+ // sessionStorage.setItem(UNDO_KEY, JSON.stringify(UNDO_STACK));
   DB = JSON.parse(item.snapshot);
   if(item.cls) curClass = item.cls;
   saveDB();
